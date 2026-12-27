@@ -10,3 +10,6 @@ O que ha de novo:
 IMPORTANTE: esta versao NAO consulta automaticamente companhias/programas. Os resultados sao inseridos manualmente depois de conferir a fonte. Nao envia WhatsApp automaticamente. Os dados ficam apenas no navegador/aparelho. Nao inserir dados sensiveis de clientes.
 
 Atualizacao: no repositorio GitHub, substitua index.html, sw.js e LEIA-ME.txt pelos arquivos desta versao e confirme com Commit changes. Mantenha os icones e manifest.webmanifest existentes. Aguarde o GitHub Pages publicar.
+
+
+Versão 3: taxas em branco aparecem como não informadas; quantidade de assentos é identificada como cadastrada na consulta, sem garantia de disponibilidade. A mensagem de WhatsApp inclui a fonte e alerta para nova confirmação.
