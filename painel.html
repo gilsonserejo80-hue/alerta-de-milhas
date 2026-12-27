@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#10243a"><title>Alerta de Milhas — Painel</title>
+<style>
+:root{--navy:#10243a;--blue:#1d5b87;--bg:#f3f6fa;--ink:#142536;--muted:#657587;--line:#e1e8ef;--green:#16845b;--red:#b3261e}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink)}
+header{background:var(--navy);color:#fff;padding:20px 18px 22px;border-radius:0 0 22px 22px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.brand{font-weight:800;font-size:19px}.sub{color:#c5d5e4;font-size:13px;margin-top:5px}
+main{max-width:820px;margin:auto;padding:16px 14px 44px}
+.panel,.item{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+label{display:block;font-size:13px;font-weight:700;margin:12px 0 6px}
+input,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fff}
+button{padding:12px 16px;border:0;border-radius:11px;background:var(--blue);color:#fff;font:inherit;font-weight:800;cursor:pointer}
+button.green{background:var(--green)}button.ghost{background:#eef3f8;color:var(--ink)}button.danger{background:#fdecec;color:var(--red)}
+button:disabled{opacity:.6}.full{width:100%;margin-top:16px}
+.note{color:var(--muted);font-size:13px;line-height:1.5}.hidden{display:none}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:14px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+.stat small{color:var(--muted);font-size:12px}.num{font-size:22px;font-weight:800;margin-top:3px}
+.tabs{display:flex;gap:7px;overflow-x:auto;padding-bottom:8px;margin-bottom:8px}
+.tab{white-space:nowrap;background:#fff;color:var(--ink);border:1px solid var(--line);padding:9px 13px}
+.tab.active{background:var(--navy);color:#fff}
+.badge{display:inline-block;padding:3px 9px;border-radius:999px;background:#e8f0f8;color:var(--blue);font-size:12px;font-weight:800}
+.row{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.meta{color:var(--muted);font-size:13px;line-height:1.55;margin-top:6px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.actions select{width:auto;flex:1;min-width:150px}
+a.wa{display:inline-block;padding:12px 16px;border-radius:11px;background:var(--green);color:#fff;font-weight:800;text-decoration:none}
+.err{background:#fdecec;border:1px solid #f5c2c2;border-radius:12px;padding:13px;margin-top:13px;line-height:1.5}
+.ok{background:#e8f6f0;border:1px solid #bfe6d5;border-radius:12px;padding:13px;margin-top:13px;line-height:1.5}
+.empty{text-align:center;color:var(--muted);padding:26px 10px}
+</style></head><body>
+<header><div><div class="brand">✈ ALERTA DE MILHAS</div><div class="sub">Painel administrativo</div></div><button class="ghost hidden" id="sair">Sair</button></header>
+<main>
+<div class="panel" id="loginPanel">
+<h2 style="margin-top:0">Entrar no painel</h2>
+<p class="note">Acesso somente do administrador. Informe seu e-mail cadastrado e enviaremos um link/código de entrada. Sem senha para decorar.</p>
+<label>Seu e-mail</label><input id="email" type="email" autocomplete="email" placeholder="seu@email.com">
+<button class="full green" id="enviarLink">Enviar link de entrada</button>
+<div id="codigoBox" class="hidden"><label>Código recebido no e-mail (se vier código)</label><input id="codigo" inputmode="numeric" placeholder="Ex.: 123456"><button class="full" id="entrarCodigo">Entrar com código</button></div>
+<div class="ok hidden" id="loginOk"></div><div class="err hidden" id="loginErr"></div>
+</div>
+<div id="appPanel" class="hidden">
+<div class="stats"><div class="stat"><small>Solicitações</small><div class="num" id="statTotal">0</div></div><div class="stat"><small>Novas</small><div class="num" id="statNovas">0</div></div><div class="stat"><small>Pesquisando</small><div class="num" id="statPesq">0</div></div></div>
+<div class="tabs" id="filtros"></div>
+<button class="ghost" id="atualizar" style="margin-bottom:12px">↻ Atualizar lista</button>
+<div id="lista"><div class="empty">Carregando...</div></div>
+</div>
+</main>
+<script>
+const SUPABASE_URL='https://xydtxpgdataxmnwmazkd.supabase.co';
+const SUPABASE_KEY='sb_publishable_W8-iRKZXKbjwhCN0cNn0zQ_eXRX-5Qe';
+const $=id=>document.getElementById(id);
+const STATUS=[['todas','Todas'],['nova','Novas'],['pesquisando','Pesquisando'],['cotada','Cotadas'],['enviada','Enviadas'],['fechada','Fechadas'],['cancelada','Canceladas']];
+let filtro='todas',solicitacoes=[];
+function sessao(){try{return JSON.parse(localStorage.getItem('am_admin_session')||'null')}catch(e){return null}}
+function salvarSessao(s){localStorage.setItem('am_admin_session',JSON.stringify(s))}
+async function api(path,opts={}){
+  const s=sessao();
+  const r=await fetch(SUPABASE_URL+path,{...opts,headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+(s?s.access_token:SUPABASE_KEY),'Content-Type':'application/json',...(opts.headers||{})}});
+  if(r.status===401&&s&&s.refresh_token){const ok=await renovar();if(ok)return api(path,opts)}
+  return r;
+}
+async function renovar(){
+  const s=sessao();if(!s)return false;
+  const r=await fetch(SUPABASE_URL+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{'apikey':SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:s.refresh_token})});
+  if(!r.ok){localStorage.removeItem('am_admin_session');return false}
+  salvarSessao(await r.json());return true;
+}
+function mostrarApp(){$('loginPanel').classList.add('hidden');$('appPanel').classList.remove('hidden');$('sair').classList.remove('hidden');carregar()}
+function mostrarLogin(){$('loginPanel').classList.remove('hidden');$('appPanel').classList.add('hidden');$('sair').classList.add('hidden')}
+$('enviarLink').onclick=async()=>{
+  const email=$('email').value.trim();$('loginErr').classList.add('hidden');$('loginOk').classList.add('hidden');
+  if(!email.includes('@')){$('loginErr').textContent='Informe um e-mail válido.';$('loginErr').classList.remove('hidden');return}
+  const btn=$('enviarLink');btn.disabled=true;btn.textContent='Enviando...';
+  try{
+    const r=await fetch(SUPABASE_URL+'/auth/v1/otp',{method:'POST',headers:{'apikey':SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({email,create_user:false,options:{email_redirect_to:location.origin+location.pathname}})});
+    if(!r.ok)throw new Error(r.status);
+    localStorage.setItem('am_admin_email',email);
+    $('loginOk').innerHTML='Link enviado para <strong>'+email+'</strong>. Abra seu e-mail e toque no link de entrada — você volta direto para este painel já logado. Se o e-mail trouxer um código, digite abaixo.';
+    $('loginOk').classList.remove('hidden');$('codigoBox').classList.remove('hidden');
+  }catch(e){$('loginErr').textContent='Não consegui enviar. Confira se o e-mail é o cadastrado e tente de novo.';$('loginErr').classList.remove('hidden')}
+  btn.disabled=false;btn.textContent='Enviar link de entrada';
+};
+$('entrarCodigo').onclick=async()=>{
+  const email=localStorage.getItem('am_admin_email')||$('email').value.trim(),token=$('codigo').value.trim();
+  const r=await fetch(SUPABASE_URL+'/auth/v1/verify',{method:'POST',headers:{'apikey':SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({type:'email',email,token})});
+  if(!r.ok){$('loginErr').textContent='Código inválido ou vencido. Peça um novo link.';$('loginErr').classList.remove('hidden');return}
+  salvarSessao(await r.json());mostrarApp();
+};
+$('sair').onclick=async()=>{await api('/auth/v1/logout',{method:'POST'}).catch(()=>{});localStorage.removeItem('am_admin_session');mostrarLogin()};
+function fmtData(d){if(!d)return '—';const p=d.split('-');return p[2]+'/'+p[1]+'/'+p[0]}
+function esc(t){return String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function renderFiltros(){$('filtros').innerHTML=STATUS.map(([v,l])=>'<button class="tab'+(filtro===v?' active':'')+'" data-f="'+v+'">'+l+'</button>').join('');document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{filtro=b.dataset.f;render()})}
+function render(){
+  renderFiltros();
+  $('statTotal').textContent=solicitacoes.length;
+  $('statNovas').textContent=solicitacoes.filter(s=>s.status==='nova').length;
+  $('statPesq').textContent=solicitacoes.filter(s=>s.status==='pesquisando').length;
+  const lista=filtro==='todas'?solicitacoes:solicitacoes.filter(s=>s.status===filtro);
+  if(!lista.length){$('lista').innerHTML='<div class="empty">Nenhuma solicitação aqui ainda.<br>Quando um cliente preencher o formulário público, ela aparece nesta lista.</div>';return}
+  $('lista').innerHTML=lista.map(s=>{
+    const wa='https://wa.me/55'+String(s.whatsapp).replace(/\D/g,'');
+    const quando=new Date(s.criado_em).toLocaleString('pt-BR');
+    return '<div class="item"><div class="row"><div><strong>'+esc(s.nome)+'</strong><div class="meta">'+esc(s.origem)+' → '+esc(s.destino)+'<br>Ida: '+fmtData(s.data_ida)+' · Volta: '+fmtData(s.data_volta)+' · '+s.passageiros+' passageiro(s)<br>Flexibilidade: '+esc(s.flexibilidade||'—')+(s.observacoes?'<br>Obs.: '+esc(s.observacoes):'')+'<br>Recebido em '+quando+'</div></div><span class="badge">'+esc(s.status)+'</span></div>'
+    +'<div class="actions"><a class="wa" href="'+wa+'" target="_blank" rel="noopener">WhatsApp do cliente</a>'
+    +'<select data-status="'+s.id+'">'+STATUS.slice(1).map(([v,l])=>'<option value="'+v+'"'+(s.status===v?' selected':'')+'>'+l+'</option>').join('')+'</select>'
+    +'<button class="danger" data-apagar="'+s.id+'">Apagar</button></div></div>';
+  }).join('');
+  document.querySelectorAll('[data-status]').forEach(sel=>sel.onchange=async()=>{
+    const r=await api('/rest/v1/solicitacoes?id=eq.'+sel.dataset.status,{method:'PATCH',headers:{'Prefer':'return=minimal'},body:JSON.stringify({status:sel.value,atualizado_em:new Date().toISOString()})});
+    if(r.ok)carregar();else alert('Não consegui mudar o status. Tente atualizar a lista.');
+  });
+  document.querySelectorAll('[data-apagar]').forEach(b=>b.onclick=async()=>{
+    if(!confirm('Apagar esta solicitação de vez?'))return;
+    const r=await api('/rest/v1/solicitacoes?id=eq.'+b.dataset.apagar,{method:'DELETE'});
+    if(r.ok)carregar();else alert('Não consegui apagar.');
+  });
+}
+async function carregar(){
+  $('lista').innerHTML='<div class="empty">Carregando...</div>';
+  const r=await api('/rest/v1/solicitacoes?select=*&order=criado_em.desc');
+  if(!r.ok){$('lista').innerHTML='<div class="empty">Sua sessão venceu. Saia e entre de novo pelo link no e-mail.</div>';return}
+  solicitacoes=await r.json();render();
+}
+$('atualizar').onclick=carregar;
+(async()=>{
+  if(location.hash.includes('access_token')){
+    const p=new URLSearchParams(location.hash.slice(1));
+    salvarSessao({access_token:p.get('access_token'),refresh_token:p.get('refresh_token')});
+    history.replaceState(null,'',location.pathname);
+  }
+  const emailSalvo=localStorage.getItem('am_admin_email');if(emailSalvo)$('email').value=emailSalvo;
+  if(sessao())mostrarApp();else mostrarLogin();
+})();
+</script></body></html>
