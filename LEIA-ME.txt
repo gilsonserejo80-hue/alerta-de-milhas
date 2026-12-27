@@ -1,15 +1,5 @@
-ALERTA DE MILHAS - VERSAO 2
+ALERTA DE MILHAS — VERSÃO 4
 
-O que ha de novo:
-- Tela de pesquisa e filtros para ofertas cadastradas.
-- Registro de resultados de Smiles, LATAM Pass, TudoAzul, dinheiro e outros.
-- Comparacao visual de preco por pessoa, taxas e assentos informados.
-- Compartilhamento manual pelo WhatsApp.
-- Mantem monitoramentos e cotacoes da versao anterior.
+Correção: compartilhamento pelo WhatsApp com leitura tolerante de campos e tratamento de dados ausentes. Taxas não informadas continuam diferenciadas de R$ 0,00.
 
-IMPORTANTE: esta versao NAO consulta automaticamente companhias/programas. Os resultados sao inseridos manualmente depois de conferir a fonte. Nao envia WhatsApp automaticamente. Os dados ficam apenas no navegador/aparelho. Nao inserir dados sensiveis de clientes.
-
-Atualizacao: no repositorio GitHub, substitua index.html, sw.js e LEIA-ME.txt pelos arquivos desta versao e confirme com Commit changes. Mantenha os icones e manifest.webmanifest existentes. Aguarde o GitHub Pages publicar.
-
-
-Versão 3: taxas em branco aparecem como não informadas; quantidade de assentos é identificada como cadastrada na consulta, sem garantia de disponibilidade. A mensagem de WhatsApp inclui a fonte e alerta para nova confirmação.
+A aplicação continua registrando ofertas manualmente. Não realiza busca automática em tempo real nem envia mensagens automaticamente. Os registros ficam armazenados neste aparelho/navegador.
