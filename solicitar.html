@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#10243a"><title>Alerta de Milhas — Pedir cotação</title>
+<style>
+:root{--navy:#10243a;--blue:#1d5b87;--bg:#f3f6fa;--ink:#142536;--muted:#657587;--line:#e1e8ef;--green:#16845b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink)}
+header{background:var(--navy);color:#fff;padding:24px 18px 26px;border-radius:0 0 22px 22px}
+.brand{font-weight:800;font-size:20px}.sub{color:#c5d5e4;font-size:13px;margin-top:7px;line-height:1.45}
+main{max-width:640px;margin:auto;padding:16px 14px 44px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px}
+label{display:block;font-size:13px;font-weight:700;margin:14px 0 6px}
+input,select,textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fff}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{width:100%;margin-top:20px;padding:15px;border:0;border-radius:12px;background:var(--green);color:#fff;font:inherit;font-weight:800;font-size:16px;cursor:pointer}
+button:disabled{opacity:.6}
+.note{color:var(--muted);font-size:13px;line-height:1.5}
+.ok{background:#e8f6f0;border:1px solid #bfe6d5;border-radius:12px;padding:16px;line-height:1.55}
+.err{background:#fdecec;border:1px solid #f5c2c2;border-radius:12px;padding:14px;line-height:1.5;margin-top:14px}
+.hidden{display:none}.hp{position:absolute;left:-9999px;top:-9999px}
+footer{text-align:center;color:var(--muted);font-size:12px;margin-top:18px;line-height:1.5}
+</style></head><body>
+<header><div class="brand">✈ ALERTA DE MILHAS</div><div class="sub">Peça sua cotação de passagem com milhas ou dinheiro. Preencha abaixo e receba as melhores opções no seu WhatsApp.</div></header>
+<main>
+<div class="panel" id="formPanel">
+<h2 style="margin-top:0">Pedir cotação</h2>
+<label>Seu nome *</label><input id="nome" autocomplete="name" placeholder="Ex.: Maria Silva">
+<label>Seu WhatsApp (com DDD) *</label><input id="whatsapp" inputmode="tel" autocomplete="tel" placeholder="Ex.: 61 99999-9999">
+<div class="grid"><div><label>Cidade de origem *</label><input id="origem" placeholder="Ex.: Brasília"></div>
+<div><label>Cidade de destino *</label><input id="destino" placeholder="Ex.: São Luís"></div></div>
+<div class="grid"><div><label>Data de ida</label><input id="dataIda" type="date"></div>
+<div><label>Data de volta</label><input id="dataVolta" type="date"></div></div>
+<div class="grid"><div><label>Passageiros</label><input id="passageiros" type="number" min="1" max="20" value="1"></div>
+<div><label>Flexibilidade de datas</label><select id="flexibilidade"><option>Datas fixas</option><option>Posso variar 1 a 3 dias</option><option>Posso variar a semana</option><option>Totalmente flexível</option></select></div></div>
+<label>Observações (opcional)</label><textarea id="observacoes" rows="3" maxlength="1000" placeholder="Ex.: prefiro voo direto, tenho milhas Smiles, bagagem despachada..."></textarea>
+<input class="hp" id="website" tabindex="-1" autocomplete="off">
+<button id="enviar">Enviar pedido de cotação</button>
+<div class="err hidden" id="erro"></div>
+<p class="note">Seus dados são usados só para preparar sua cotação e falar com você no WhatsApp. Preços e disponibilidade de milhas são confirmados na hora da pesquisa e podem mudar.</p>
+</div>
+<div class="panel hidden" id="okPanel"><div class="ok"><strong>Pedido recebido! ✅</strong><br><br>Obrigado! Vamos pesquisar as melhores opções com milhas e dinheiro para sua viagem e te chamar no WhatsApp com a cotação.<br><br>Se precisar mudar alguma informação, é só responder quando chamarmos você.</div></div>
+<footer>Alerta de Milhas · Cotação personalizada de passagens com milhas e dinheiro</footer>
+</main>
+<script>
+const SUPABASE_URL='https://xydtxpgdataxmnwmazkd.supabase.co';
+const SUPABASE_KEY='sb_publishable_W8-iRKZXKbjwhCN0cNn0zQ_eXRX-5Qe';
+const $=id=>document.getElementById(id);
+$('enviar').onclick=async()=>{
+  const erro=$('erro');erro.classList.add('hidden');
+  if($('website').value){return}
+  const nome=$('nome').value.trim(),whatsapp=$('whatsapp').value.replace(/\D/g,''),origem=$('origem').value.trim(),destino=$('destino').value.trim();
+  const falta=[];
+  if(nome.length<2)falta.push('seu nome');
+  if(whatsapp.length<10||whatsapp.length>13)falta.push('um WhatsApp válido com DDD');
+  if(origem.length<2)falta.push('a cidade de origem');
+  if(destino.length<2)falta.push('a cidade de destino');
+  if(falta.length){erro.textContent='Confira: falta preencher '+falta.join(', ')+'.';erro.classList.remove('hidden');return}
+  const btn=$('enviar');btn.disabled=true;btn.textContent='Enviando...';
+  const body={nome,whatsapp,origem,destino,data_ida:$('dataIda').value||null,data_volta:$('dataVolta').value||null,passageiros:Math.min(20,Math.max(1,parseInt($('passageiros').value)||1)),flexibilidade:$('flexibilidade').value,observacoes:$('observacoes').value.trim()||null};
+  try{
+    const r=await fetch(SUPABASE_URL+'/rest/v1/solicitacoes',{method:'POST',headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify(body)});
+    if(!r.ok)throw new Error(r.status);
+    $('formPanel').classList.add('hidden');$('okPanel').classList.remove('hidden');window.scrollTo(0,0);
+  }catch(e){
+    btn.disabled=false;btn.textContent='Enviar pedido de cotação';
+    erro.textContent='Não consegui enviar agora. Confira sua internet e tente de novo em alguns instantes.';erro.classList.remove('hidden');
+  }
+};
+</script></body></html>
