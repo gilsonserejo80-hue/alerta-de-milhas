@@ -1,146 +1,23 @@
 <!doctype html>
-<html lang="pt-BR">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#10243a">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Alerta de Milhas">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon-192.png">
-<title>Alerta de Milhas</title>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#10243a"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Alerta de Milhas"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><title>Alerta de Milhas</title>
 <style>
-:root{--navy:#10243a;--blue:#1d5b87;--bg:#f3f6fa;--ink:#142536;--muted:#657587;--line:#e1e8ef;--green:#16845b}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink)}
-header{background:var(--navy);color:white;padding:22px 18px 25px;border-radius:0 0 22px 22px}
-.brand{font-weight:800;letter-spacing:.3px;font-size:19px}.sub{color:#c5d5e4;font-size:13px;margin-top:7px}
-main{max-width:720px;margin:auto;padding:16px 14px 44px}.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:-4px}
-.stat,.panel,.item{background:white;border:1px solid var(--line);border-radius:15px;padding:15px;box-shadow:0 3px 12px #172b3d08}
-.stat small,.muted{color:var(--muted)}.num{font-size:25px;font-weight:800;margin-top:5px}
-h2{font-size:17px;margin:22px 2px 10px}.tabs{display:flex;gap:7px;overflow:auto;margin:18px 0}
-.tab{border:1px solid var(--line);background:white;border-radius:999px;padding:9px 13px;white-space:nowrap;color:var(--ink)}
-.tab.active{background:var(--navy);color:white;border-color:var(--navy)}
-label{display:block;font-size:13px;font-weight:650;margin:11px 0 6px}
-input,select,textarea{width:100%;border:1px solid #d5dfe8;border-radius:10px;padding:12px;font:inherit;background:white;color:var(--ink)}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-button{border:0;border-radius:11px;padding:12px 15px;font:700 14px inherit;cursor:pointer}
-.primary{background:var(--navy);color:white;width:100%;margin-top:14px}.secondary{background:#eaf1f7;color:var(--navy)}
-.whatsapp{background:#16845b;color:white}.danger{color:#a33;background:#fff0f0}
-.item{margin:9px 0}.itemtop{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
-.pill{font-size:11px;background:#e8f5ee;color:#126342;padding:5px 8px;border-radius:99px;white-space:nowrap}
-.empty{color:var(--muted);font-size:14px;padding:16px 3px}
-.note{font-size:12px;color:var(--muted);line-height:1.45;margin-top:12px}
-.hidden{display:none!important}
-footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
-@media(max-width:390px){.grid{grid-template-columns:1fr}}
-</style>
-</head>
-<body>
-<header>
-  <div class="brand">✈ ALERTA DE MILHAS</div>
-  <div class="sub">Seu painel pessoal de oportunidades e cotações</div>
-</header>
-<main>
-  <div class="stats">
-    <div class="stat"><small>Pesquisas cadastradas</small><div class="num" id="statSearch">0</div></div>
-    <div class="stat"><small>Oportunidades salvas</small><div class="num" id="statDeals">0</div></div>
-  </div>
-  <nav class="tabs">
-    <button class="tab active" data-tab="searches">Monitoramentos</button>
-    <button class="tab" data-tab="deals">Oportunidades</button>
-    <button class="tab" data-tab="quote">Nova cotação</button>
-  </nav>
-
-  <section id="searches">
-    <div class="panel">
-      <h2 style="margin-top:0">Cadastrar monitoramento</h2>
-      <div class="grid">
-        <div><label>Origem (código IATA)</label><input id="origin" value="BSB" maxlength="3"></div>
-        <div><label>Destino (código IATA)</label><input id="destination" value="SLZ" maxlength="3"></div>
-      </div>
-      <div class="grid">
-        <div><label>Data inicial</label><input id="start" type="date" value="2027-12-01"></div>
-        <div><label>Data final</label><input id="end" type="date" value="2027-12-31"></div>
-      </div>
-      <div class="grid">
-        <div><label>Passageiros</label><input id="pax" type="number" min="1" max="9" value="5"></div>
-        <div><label>Máximo de milhas por pessoa (ida)</label><input id="limit" type="number" min="0" value="50000"></div>
-      </div>
-      <label>Preferência</label>
-      <select id="preference"><option>GOL / Smiles</option><option>Qualquer companhia</option><option>Menor preço em dinheiro</option></select>
-      <button class="primary" id="saveSearch">Salvar monitoramento</button>
-      <p class="note">Nesta versão, o cadastro organiza suas buscas. A consulta automática de preços e disponibilidade será conectada numa próxima etapa a uma fonte autorizada; este painel não consulta companhias aéreas sozinho.</p>
-    </div>
-    <h2>Seus monitoramentos</h2>
-    <div id="searchList"></div>
-  </section>
-
-  <section id="deals" class="hidden">
-    <div class="panel">
-      <h2 style="margin-top:0">Registrar oportunidade encontrada</h2>
-      <label>Rota</label><input id="dealRoute" placeholder="Ex.: BSB → SLZ">
-      <div class="grid">
-        <div><label>Data do voo</label><input id="dealDate" type="date"></div>
-        <div><label>Companhia</label><input id="airline" placeholder="Ex.: GOL"></div>
-      </div>
-      <div class="grid">
-        <div><label>Milhas por pessoa</label><input id="miles" type="number" min="0"></div>
-        <div><label>Passageiros disponíveis</label><input id="available" type="number" min="1" value="1"></div>
-      </div>
-      <div class="grid">
-        <div><label>Taxas (R$)</label><input id="fees" type="number" min="0" step="0.01"></div>
-        <div><label>Link da oferta</label><input id="dealUrl" type="url" placeholder="https://..."></div>
-      </div>
-      <label>Observações / fonte de confirmação</label><textarea id="source" rows="2" placeholder="Onde confirmou a disponibilidade?"></textarea>
-      <button class="primary" id="saveDeal">Salvar oportunidade</button>
-      <p class="note">Registre apenas preços e lugares que você confirmou diretamente na fonte de reserva.</p>
-    </div>
-    <h2>Oportunidades salvas</h2>
-    <div id="dealList"></div>
-  </section>
-
-  <section id="quote" class="hidden">
-    <div class="panel">
-      <h2 style="margin-top:0">Preparar cotação para WhatsApp</h2>
-      <label>Nome do cliente (opcional)</label><input id="client" placeholder="Nome">
-      <div class="grid">
-        <div><label>Origem</label><input id="qOrigin" placeholder="BSB"></div>
-        <div><label>Destino</label><input id="qDest" placeholder="SLZ"></div>
-      </div>
-      <div class="grid">
-        <div><label>Ida</label><input id="qOut" type="date"></div>
-        <div><label>Volta</label><input id="qBack" type="date"></div>
-      </div>
-      <div class="grid">
-        <div><label>Passageiros</label><input id="qPax" type="number" min="1" value="1"></div>
-        <div><label>Orçamento / limite</label><input id="qBudget" placeholder="Ex.: até 40 mil milhas"></div>
-      </div>
-      <button class="primary" id="makeQuote">Preparar mensagem no WhatsApp</button>
-      <p class="note">O botão abre o WhatsApp com o texto preenchido. Você revisa e toca em enviar. Nenhuma mensagem é enviada sem sua ação.</p>
-    </div>
-  </section>
-  <footer>Alerta de Milhas · Protótipo pessoal v1 · Dados salvos neste aparelho/navegador</footer>
-</main>
+:root{--navy:#10243a;--blue:#1d5b87;--bg:#f3f6fa;--ink:#142536;--muted:#657587;--line:#e1e8ef;--green:#16845b}*{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink)}header{background:var(--navy);color:white;padding:22px 18px 25px;border-radius:0 0 22px 22px}.brand{font-weight:800;font-size:20px}.sub{color:#c5d5e4;font-size:13px;margin-top:7px}main{max-width:820px;margin:auto;padding:16px 14px 44px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.stat,.panel,.item{background:white;border:1px solid var(--line);border-radius:15px;padding:14px;box-shadow:0 3px 12px #172b3d08}.stat small,.muted,.note{color:var(--muted)}.num{font-size:24px;font-weight:800;margin-top:5px}h2{font-size:17px;margin:20px 2px 10px}.tabs{display:flex;gap:7px;overflow:auto;margin:17px 0}.tab{border:1px solid var(--line);background:white;border-radius:999px;padding:9px 13px;white-space:nowrap;color:var(--ink)}.tab.active{background:var(--navy);color:white;border-color:var(--navy)}label{display:block;font-size:13px;font-weight:650;margin:11px 0 6px}input,select,textarea{width:100%;border:1px solid #d5dfe8;border-radius:10px;padding:11px;font:inherit;background:white;color:var(--ink)}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}button{border:0;border-radius:11px;padding:11px 14px;font:700 14px inherit;cursor:pointer}.primary{background:var(--navy);color:white;width:100%;margin-top:14px}.secondary{background:#eaf1f7;color:var(--navy)}.whatsapp{background:#16845b;color:white}.danger{color:#a33;background:#fff0f0}.item{margin:9px 0}.itemtop{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.pill{font-size:11px;background:#e8f5ee;color:#126342;padding:5px 8px;border-radius:99px;white-space:nowrap}.empty{color:var(--muted);font-size:14px;padding:16px 3px}.note{font-size:12px;line-height:1.5;margin-top:12px}.hidden{display:none!important}footer{text-align:center;color:var(--muted);font-size:11px;padding:15px}.price{font-size:22px;font-weight:800;margin:8px 0}.source{font-size:12px;color:var(--muted);overflow-wrap:anywhere}.tag{display:inline-block;background:#fff3d9;color:#77520b;border-radius:7px;padding:4px 7px;font-size:11px;font-weight:700}.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}@media(max-width:440px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr 1fr}.stat{padding:10px}.num{font-size:20px}}
+</style></head><body><header><div class="brand">✈ ALERTA DE MILHAS</div><div class="sub">Pesquise, compare e organize oportunidades de voos</div></header><main>
+<div class="stats"><div class="stat"><small>Monitoramentos</small><div class="num" id="statSearch">0</div></div><div class="stat"><small>Ofertas salvas</small><div class="num" id="statDeals">0</div></div><div class="stat"><small>Programas</small><div class="num">3+</div></div></div>
+<nav class="tabs"><button class="tab active" data-tab="finder">Pesquisar</button><button class="tab" data-tab="deals">Ofertas salvas</button><button class="tab" data-tab="searches">Monitoramentos</button><button class="tab" data-tab="quote">Cotação WhatsApp</button></nav>
+<section id="finder"><div class="panel"><h2 style="margin-top:0">Nova pesquisa</h2><div class="grid"><div><label>Origem (IATA)</label><input id="fOrigin" value="BSB" maxlength="3"></div><div><label>Destino (IATA)</label><input id="fDest" value="SLZ" maxlength="3"></div></div><div class="grid"><div><label>Data de ida</label><input id="fOut" type="date"></div><div><label>Data de volta (opcional)</label><input id="fBack" type="date"></div></div><div class="grid"><div><label>Passageiros</label><input id="fPax" type="number" min="1" max="9" value="1"></div><div><label>Programa / tipo</label><select id="fProgram"><option value="Todos">Todos os programas</option><option>Smiles</option><option>LATAM Pass</option><option>TudoAzul</option><option>Dinheiro</option></select></div></div><button class="primary" id="filterDeals">Mostrar ofertas cadastradas</button><p class="note">Esta tela organiza e filtra ofertas que você cadastrar manualmente após conferir a disponibilidade no site da companhia ou programa. Ainda não faz busca automática em tempo real.</p></div>
+<h2>Registrar resultado encontrado</h2><div class="panel"><div class="grid"><div><label>Origem</label><input id="dOrigin" value="BSB" maxlength="3"></div><div><label>Destino</label><input id="dDest" value="SLZ" maxlength="3"></div></div><div class="grid"><div><label>Data do voo</label><input id="dDate" type="date"></div><div><label>Programa / companhia</label><select id="dProgram"><option>Smiles</option><option>LATAM Pass</option><option>TudoAzul</option><option>Dinheiro</option><option>Outro</option></select></div></div><div class="grid"><div><label>Tipo de preço</label><select id="dType"><option value="milhas">Milhas</option><option value="dinheiro">Dinheiro (R$)</option></select></div><div><label>Preço por pessoa</label><input id="dPrice" type="number" min="0" step="1" placeholder="Ex.: 19545"></div></div><div class="grid"><div><label>Taxas por pessoa (R$)</label><input id="dFees" type="number" min="0" step="0.01" value="0"></div><div><label>Assentos confirmados</label><input id="dSeats" type="number" min="1" value="1"></div></div><label>Link da pesquisa / reserva</label><input id="dUrl" type="url" placeholder="https://..."><label>Observação e fonte</label><textarea id="dSource" rows="2" placeholder="Ex.: conferido no site Smiles; voo direto"></textarea><button class="primary" id="saveDeal">Salvar resultado</button><p class="note">Informe o número de assentos que você realmente viu disponíveis. A quantidade e o preço podem mudar sem aviso.</p></div>
+<h2>Resultados para sua pesquisa</h2><div id="finderList"><div class="empty">Preencha os filtros e toque em “Mostrar ofertas cadastradas”.</div></div></section>
+<section id="deals" class="hidden"><h2>Ofertas registradas neste aparelho</h2><div id="dealList"></div></section>
+<section id="searches" class="hidden"><div class="panel"><h2 style="margin-top:0">Salvar monitoramento</h2><div class="grid"><div><label>Origem</label><input id="origin" value="BSB" maxlength="3"></div><div><label>Destino</label><input id="destination" value="SLZ" maxlength="3"></div></div><div class="grid"><div><label>Data inicial</label><input id="start" type="date" value="2027-12-01"></div><div><label>Data final</label><input id="end" type="date" value="2027-12-31"></div></div><div class="grid"><div><label>Passageiros</label><input id="pax" type="number" min="1" max="9" value="5"></div><div><label>Limite de milhas por pessoa</label><input id="limit" type="number" min="0" value="50000"></div></div><label>Preferência</label><select id="preference"><option>GOL / Smiles</option><option>Qualquer companhia</option><option>Menor preço em dinheiro</option></select><button class="primary" id="saveSearch">Salvar monitoramento</button></div><h2>Seus monitoramentos</h2><div id="searchList"></div></section>
+<section id="quote" class="hidden"><div class="panel"><h2 style="margin-top:0">Preparar cotação para WhatsApp</h2><label>Nome do cliente (opcional)</label><input id="client" placeholder="Nome"><div class="grid"><div><label>Origem</label><input id="qOrigin" placeholder="BSB"></div><div><label>Destino</label><input id="qDest" placeholder="SLZ"></div></div><div class="grid"><div><label>Ida</label><input id="qOut" type="date"></div><div><label>Volta</label><input id="qBack" type="date"></div></div><div class="grid"><div><label>Passageiros</label><input id="qPax" type="number" min="1" value="1"></div><div><label>Orçamento / limite</label><input id="qBudget" placeholder="Ex.: até 40 mil milhas"></div></div><button class="primary" id="makeQuote">Preparar mensagem no WhatsApp</button><p class="note">O WhatsApp abre com o texto preenchido. Você revisa e envia manualmente.</p></div></section>
+<footer>Alerta de Milhas · Versão 2 · Registros locais neste aparelho/navegador</footer></main>
 <script>
-const $=id=>document.getElementById(id);
-const get=(k,d=[])=>{try{return JSON.parse(localStorage.getItem(k))||d}catch{return d}};
-const put=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
-let searches=get('am_searches'), deals=get('am_deals');
-function render(){
- $('statSearch').textContent=searches.length;$('statDeals').textContent=deals.length;
- $('searchList').innerHTML=searches.length?searches.map((s,i)=>`<div class="item"><div class="itemtop"><b>${esc(s.origin)} → ${esc(s.destination)}</b><span class="pill">${s.pax} passageiros</span></div><div class="muted">${s.start} a ${s.end} · Até ${Number(s.limit).toLocaleString('pt-BR')} milhas/pessoa · ${esc(s.preference)}</div><button class="secondary" onclick="removeSearch(${i})" style="margin-top:9px">Excluir</button></div>`).join(''):'<div class="empty">Nenhum monitoramento cadastrado ainda.</div>';
- $('dealList').innerHTML=deals.length?deals.map((d,i)=>`<div class="item"><div class="itemtop"><b>${esc(d.route)}</b><span class="pill">${d.available} lugares informados</span></div><div>${d.date} · ${esc(d.airline)} · ${Number(d.miles).toLocaleString('pt-BR')} milhas/pessoa</div><div class="muted">Taxas: R$ ${Number(d.fees||0).toFixed(2)} · ${esc(d.source||'Fonte não informada')}</div>${d.url?`<p><a href="${esc(d.url)}" target="_blank" rel="noopener">Abrir oferta</a></p>`:''}<button class="whatsapp" onclick="shareDeal(${i})">Compartilhar no WhatsApp</button> <button class="secondary" onclick="removeDeal(${i})">Excluir</button></div>`).join(''):'<div class="empty">Nenhuma oportunidade registrada. Quando confirmar uma tarifa, cadastre aqui.</div>';
-}
+const $=id=>document.getElementById(id),get=(k,d=[])=>{try{return JSON.parse(localStorage.getItem(k))||d}catch{return d}},put=(k,v)=>localStorage.setItem(k,JSON.stringify(v));let searches=get('am_searches'),deals=get('am_deals');
 function esc(x){return String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-$('saveSearch').onclick=()=>{let s={origin:$('origin').value.trim().toUpperCase(),destination:$('destination').value.trim().toUpperCase(),start:$('start').value,end:$('end').value,pax:+$('pax').value,limit:+$('limit').value,preference:$('preference').value};if(!s.origin||!s.destination||!s.start||!s.end||s.pax<1){alert('Preencha origem, destino, datas e passageiros.');return}searches.push(s);put('am_searches',searches);render();alert('Monitoramento salvo neste aparelho.');};
-$('saveDeal').onclick=()=>{let d={route:$('dealRoute').value.trim(),date:$('dealDate').value,airline:$('airline').value.trim(),miles:+$('miles').value,available:+$('available').value,fees:+$('fees').value||0,url:$('dealUrl').value.trim(),source:$('source').value.trim()};if(!d.route||!d.date||!d.miles||!d.available){alert('Preencha rota, data, milhas e lugares disponíveis.');return}deals.unshift(d);put('am_deals',deals);render();alert('Oportunidade salva.');};
-window.removeSearch=i=>{searches.splice(i,1);put('am_searches',searches);render()};
-window.removeDeal=i=>{deals.splice(i,1);put('am_deals',deals);render()};
-window.shareDeal=i=>{let d=deals[i];let msg=`✈️ ALERTA DE MILHAS\\n${d.route}\\nData: ${d.date}\\nCompanhia: ${d.airline}\\n${d.miles.toLocaleString('pt-BR')} milhas por pessoa\\nLugares informados: ${d.available}\\nTaxas: R$ ${Number(d.fees).toFixed(2)}\\n${d.url}\\n\\nConfirme novamente a disponibilidade antes de emitir.`;location.href='https://wa.me/?text='+encodeURIComponent(msg)};
-$('makeQuote').onclick=()=>{let msg=`Olá${$('client').value.trim()?' '+$('client').value.trim():''}! Segue o pedido de cotação:\\nRota: ${$('qOrigin').value.toUpperCase()} → ${$('qDest').value.toUpperCase()}\\nIda: ${$('qOut').value||'A definir'}\\nVolta: ${$('qBack').value||'A definir'}\\nPassageiros: ${$('qPax').value}\\nPreferência/orçamento: ${$('qBudget').value||'A combinar'}\\n\\nVou verificar as opções e retorno com valores e disponibilidade confirmados.`;location.href='https://wa.me/?text='+encodeURIComponent(msg)};
-document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));b.classList.add('active');['searches','deals','quote'].forEach(id=>$(id).classList.toggle('hidden',id!==b.dataset.tab))});
-if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
-render();
-</script>
-</body></html>
+function render(){ $('statSearch').textContent=searches.length;$('statDeals').textContent=deals.length;$('searchList').innerHTML=searches.length?searches.map((s,i)=>`<div class="item"><b>${esc(s.origin)} → ${esc(s.destination)}</b> · ${s.pax} passageiros<div class="muted">${s.start} a ${s.end} · Até ${Number(s.limit).toLocaleString('pt-BR')} milhas/pessoa · ${esc(s.preference)}</div><button class="secondary" onclick="removeSearch(${i})">Excluir</button></div>`).join(''):'<div class="empty">Nenhum monitoramento cadastrado.</div>'; $('dealList').innerHTML=deals.length?deals.map((d,i)=>dealCard(d,i)).join(''):'<div class="empty">Nenhuma oferta salva ainda.</div>';}
+function dealCard(d,i){let price=d.type==='dinheiro'?'R$ '+Number(d.price).toLocaleString('pt-BR',{minimumFractionDigits:2}):Number(d.price).toLocaleString('pt-BR')+' milhas';return `<div class="item"><div class="itemtop"><b>${esc(d.origin)} → ${esc(d.dest)}</b><span class="pill">${esc(d.program)}</span></div><div class="price">${price} <small style="font-size:12px;font-weight:500">por pessoa</small></div><div>${esc(d.date)} · ${d.seats} assento(s) informado(s)</div><div class="muted">Taxas: R$ ${Number(d.fees||0).toFixed(2)} por pessoa</div><div class="source">${esc(d.source||'Fonte não informada')} · Registrado em ${esc(d.added||'')}</div>${d.url?`<p><a href="${esc(d.url)}" target="_blank" rel="noopener">Abrir fonte / reserva</a></p>`:''}<div class="actions"><button class="whatsapp" onclick="shareDeal(${i})">Compartilhar</button><button class="secondary" onclick="removeDeal(${i})">Excluir</button></div></div>`}
+$('saveDeal').onclick=()=>{let d={origin:$('dOrigin').value.trim().toUpperCase(),dest:$('dDest').value.trim().toUpperCase(),date:$('dDate').value,program:$('dProgram').value,type:$('dType').value,price:+$('dPrice').value,fees:+$('dFees').value||0,seats:+$('dSeats').value,url:$('dUrl').value.trim(),source:$('dSource').value.trim(),added:new Date().toLocaleString('pt-BR')};if(!d.origin||!d.dest||!d.date||!d.price||d.price<0||!d.seats){alert('Preencha origem, destino, data, preço e assentos.');return}deals.unshift(d);put('am_deals',deals);render();alert('Resultado salvo neste aparelho.');$('dPrice').value='';$('dUrl').value='';$('dSource').value='';};
+$('filterDeals').onclick=()=>{let o=$('fOrigin').value.trim().toUpperCase(),dest=$('fDest').value.trim().toUpperCase(),date=$('fOut').value,prog=$('fProgram').value;let found=deals.map((d,i)=>({...d,_i:i})).filter(d=>(!o||d.origin===o)&&(!dest||d.dest===dest)&&(!date||d.date===date)&&(prog==='Todos'||d.program===prog));$('finderList').innerHTML=found.length?found.map(d=>dealCard(d,d._i)).join(''):'<div class="empty">Nenhuma oferta cadastrada corresponde aos filtros. Faça a conferência nos sites oficiais e registre os resultados acima.</div>';};
+$('saveSearch').onclick=()=>{let s={origin:$('origin').value.trim().toUpperCase(),destination:$('destination').value.trim().toUpperCase(),start:$('start').value,end:$('end').value,pax:+$('pax').value,limit:+$('limit').value,preference:$('preference').value};if(!s.origin||!s.destination||!s.start||!s.end||s.pax<1){alert('Preencha origem, destino, datas e passageiros.');return}searches.push(s);put('am_searches',searches);render();alert('Monitoramento salvo.');};window.removeSearch=i=>{searches.splice(i,1);put('am_searches',searches);render()};window.removeDeal=i=>{deals.splice(i,1);put('am_deals',deals);render();$('filterDeals').click()};window.shareDeal=i=>{let d=deals[i],p=d.type==='dinheiro'?'R$ '+d.price:Number(d.price).toLocaleString('pt-BR')+' milhas';let msg=`✈️ ALERTA DE MILHAS\n${d.origin} → ${d.dest}\nData: ${d.date}\nPrograma: ${d.program}\nPreço por pessoa: ${p}\nTaxas: R$ ${Number(d.fees).toFixed(2)}\nAssentos informados: ${d.seats}\nFonte: ${d.url||d.source}\n\nConfirme a disponibilidade antes de reservar.`;location.href='https://wa.me/?text='+encodeURIComponent(msg)};$('makeQuote').onclick=()=>{let msg=`Olá${$('client').value.trim()?' '+$('client').value.trim():''}! Segue o pedido de cotação:\nRota: ${$('qOrigin').value.toUpperCase()} → ${$('qDest').value.toUpperCase()}\nIda: ${$('qOut').value||'A definir'}\nVolta: ${$('qBack').value||'A definir'}\nPassageiros: ${$('qPax').value}\nPreferência/orçamento: ${$('qBudget').value||'A combinar'}\n\nVou verificar as opções e retorno com valores e disponibilidade confirmados.`;location.href='https://wa.me/?text='+encodeURIComponent(msg)};document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));b.classList.add('active');['finder','deals','searches','quote'].forEach(id=>$(id).classList.toggle('hidden',id!==b.dataset.tab))});if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));render();
+</script></body></html>

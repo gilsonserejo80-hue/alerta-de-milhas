@@ -1,23 +1,12 @@
-# Alerta de Milhas — protótipo v1
+ALERTA DE MILHAS - VERSAO 2
 
-## O que funciona
-- Cadastro de monitoramentos (guardados no armazenamento local do navegador).
-- Cadastro manual de oportunidades confirmadas.
-- Preparação de cotações e compartilhamento de oportunidades pelo WhatsApp, com revisão/envio manual.
-- Estrutura PWA para adicionar à tela inicial do iPhone depois de publicar em hospedagem HTTPS.
+O que ha de novo:
+- Tela de pesquisa e filtros para ofertas cadastradas.
+- Registro de resultados de Smiles, LATAM Pass, TudoAzul, dinheiro e outros.
+- Comparacao visual de preco por pessoa, taxas e assentos informados.
+- Compartilhamento manual pelo WhatsApp.
+- Mantem monitoramentos e cotacoes da versao anterior.
 
-## Limitações importantes
-- Esta versão NÃO consulta automaticamente Smiles, GOL ou outras companhias.
-- Não envia WhatsApp automaticamente.
-- Os dados ficam no navegador/aparelho e não sincronizam entre dispositivos.
-- Não inserir dados sensíveis de clientes nesta versão.
+IMPORTANTE: esta versao NAO consulta automaticamente companhias/programas. Os resultados sao inseridos manualmente depois de conferir a fonte. Nao envia WhatsApp automaticamente. Os dados ficam apenas no navegador/aparelho. Nao inserir dados sensiveis de clientes.
 
-## Como publicar gratuitamente para instalar no iPhone
-1. Crie uma conta no GitHub.
-2. Crie um repositório público chamado `alerta-de-milhas`.
-3. Envie os cinco arquivos desta pasta para a raiz do repositório.
-4. Em Settings > Pages, escolha Deploy from a branch, branch `main`, pasta `/ (root)`, e salve.
-5. Aguarde o GitHub Pages fornecer o endereço HTTPS.
-6. No iPhone, abra esse endereço no Safari > botão Compartilhar > Adicionar à Tela de Início.
-
-Antes de usar comercialmente, será necessário adicionar backend seguro, sincronização, fonte autorizada de tarifas/disponibilidade, política de privacidade e integração WhatsApp Business aprovada.
+Atualizacao: no repositorio GitHub, substitua index.html, sw.js e LEIA-ME.txt pelos arquivos desta versao e confirme com Commit changes. Mantenha os icones e manifest.webmanifest existentes. Aguarde o GitHub Pages publicar.
