@@ -429,9 +429,9 @@ function linksPesquisa(s){
   const ida=s.data_ida||'',volta=s.data_volta||'',pax=s.passageiros||1;
   const q=encodeURIComponent(`voos de ${s.origem} para ${s.destino}${ida?' em '+ida:''}${volta?' voltando '+volta:''}`);
   return [
-    ['Smiles (milhas)',`https://www.smiles.com.br/mfe/emission/search?originAirportCode=${o}&destinationAirportCode=${d}&departureDate=${ida}&returnDate=${volta}&adults=${pax}&tripType=${volta?1:2}`],
-    ['LATAM Pass (milhas)',`https://www.latamairlines.com/br/pt/oferta-voos?origin=${o}&destination=${d}&outbound=${ida}&inbound=${volta}&adt=${pax}`],
-    ['Azul (pontos)',`https://www.voeazul.com.br/br/pt/home?origin=${o}&destination=${d}&departure=${ida}&return=${volta}&adults=${pax}`],
+    ['Smiles (milhas)','https://www.smiles.com.br/home'],
+    ['LATAM Pass (milhas)','https://www.latamairlines.com/br/pt'],
+    ['Azul (pontos)','https://www.voeazul.com.br/br/pt/home'],
     ['Google Flights (dinheiro)',`https://www.google.com/travel/flights?q=${q}&curr=BRL&hl=pt-BR`]
   ];
 }
@@ -441,7 +441,7 @@ document.addEventListener('click',e=>{
   const old=document.getElementById('pesquisaBox');if(old)old.remove();
   const box=document.createElement('div');box.id='pesquisaBox';box.className='card';box.style.margin='10px 0';
   box.innerHTML=`<h3 style="margin:0 0 4px">Pesquisar ${esc(s.origem)} → ${esc(s.destino)}</h3>
-  <p class="muted">${s.data_ida?'Ida '+fmtData(s.data_ida):'Sem data de ida'}${s.data_volta?' · Volta '+fmtData(s.data_volta):''} · ${s.passageiros} passageiro(s). Abra cada fonte, veja o melhor preço real e registre na aba Ofertas — os campos já vão preenchidos com esta rota.</p>`
+  <p class="muted">${s.data_ida?'Ida '+fmtData(s.data_ida):'Sem data de ida'}${s.data_volta?' · Volta '+fmtData(s.data_volta):''} · ${s.passageiros} passageiro(s). Abra cada fonte e busque esta rota e datas lá dentro. Veja o melhor preço real e registre na aba Ofertas — os campos já vão preenchidos. Se um site ficar em branco aqui dentro, abra o painel no Safari do celular.</p>`
   +linksPesquisa(s).map(([n,u])=>`<a class="full ghost" style="display:block;text-align:center;text-decoration:none;margin:8px 0;padding:13px;border-radius:12px" href="${u}" target="_blank" rel="noopener">Abrir ${n}</a>`).join('')
   +`<button class="full green" id="registrarDestaRota">Registrar preço encontrado</button>`;
   b.closest('.item').after(box);
