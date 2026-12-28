@@ -210,6 +210,7 @@ function render(){
     const quando=new Date(s.criado_em).toLocaleString('pt-BR');
     return '<div class="item"><div class="row"><div><strong>'+esc(s.nome)+'</strong><div class="meta">'+esc(s.origem)+' → '+esc(s.destino)+'<br>Ida: '+fmtData(s.data_ida)+' · Volta: '+fmtData(s.data_volta)+' · '+s.passageiros+' passageiro(s)<br>Flexibilidade: '+esc(s.flexibilidade||'—')+(s.observacoes?'<br>Obs.: '+esc(s.observacoes):'')+'<br>Recebido em '+quando+'</div></div><span class="badge">'+esc(s.status)+'</span></div>'
     +'<div class="actions"><a class="wa" href="'+wa+'" target="_blank" rel="noopener">WhatsApp do cliente</a>'
+    +'<button class="ghost" data-pesquisar="'+s.id+'">🔎 Pesquisar preços</button>'
     +'<select data-status="'+s.id+'">'+STATUS.slice(1).map(([v,l])=>'<option value="'+v+'"'+(s.status===v?' selected':'')+'>'+l+'</option>').join('')+'</select>'
     +'<button class="danger" data-apagar="'+s.id+'">Apagar</button></div></div>';
   }).join('');
@@ -420,5 +421,39 @@ $('enviarCotacao').onclick=async()=>{
     carregarCotacoes();
   }catch(e){err.textContent='Não consegui salvar a cotação agora. Tente de novo.';err.classList.remove('hidden')}
 };
+
+
+// ===== Etapa 7: pesquisa assistida =====
+function linksPesquisa(s){
+  const o=encodeURIComponent(s.origem),d=encodeURIComponent(s.destino);
+  const ida=s.data_ida||'',volta=s.data_volta||'',pax=s.passageiros||1;
+  const q=encodeURIComponent(`voos de ${s.origem} para ${s.destino}${ida?' em '+ida:''}${volta?' voltando '+volta:''}`);
+  return [
+    ['Smiles (milhas)',`https://www.smiles.com.br/mfe/emission/search?originAirportCode=${o}&destinationAirportCode=${d}&departureDate=${ida}&returnDate=${volta}&adults=${pax}&tripType=${volta?1:2}`],
+    ['LATAM Pass (milhas)',`https://www.latamairlines.com/br/pt/oferta-voos?origin=${o}&destination=${d}&outbound=${ida}&inbound=${volta}&adt=${pax}`],
+    ['Azul (pontos)',`https://www.voeazul.com.br/br/pt/home?origin=${o}&destination=${d}&departure=${ida}&return=${volta}&adults=${pax}`],
+    ['Google Flights (dinheiro)',`https://www.google.com/travel/flights?q=${q}&curr=BRL&hl=pt-BR`]
+  ];
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-pesquisar]');if(!b)return;
+  const s=solicitacoes.find(x=>x.id===b.dataset.pesquisar);if(!s)return;
+  const old=document.getElementById('pesquisaBox');if(old)old.remove();
+  const box=document.createElement('div');box.id='pesquisaBox';box.className='card';box.style.margin='10px 0';
+  box.innerHTML=`<h3 style="margin:0 0 4px">Pesquisar ${esc(s.origem)} → ${esc(s.destino)}</h3>
+  <p class="muted">${s.data_ida?'Ida '+fmtData(s.data_ida):'Sem data de ida'}${s.data_volta?' · Volta '+fmtData(s.data_volta):''} · ${s.passageiros} passageiro(s). Abra cada fonte, veja o melhor preço real e registre na aba Ofertas — os campos já vão preenchidos com esta rota.</p>`
+  +linksPesquisa(s).map(([n,u])=>`<a class="full ghost" style="display:block;text-align:center;text-decoration:none;margin:8px 0;padding:13px;border-radius:12px" href="${u}" target="_blank" rel="noopener">Abrir ${n}</a>`).join('')
+  +`<button class="full green" id="registrarDestaRota">Registrar preço encontrado</button>`;
+  b.closest('.item').after(box);
+  box.scrollIntoView({behavior:'smooth',block:'center'});
+  document.getElementById('registrarDestaRota').onclick=()=>{
+    document.querySelector('[data-aba="ofertas"]').click();
+    const sigla=v=>/^[A-Za-z]{3}$/.test(String(v).trim())?String(v).trim().toUpperCase():'';
+    $('ofOrigem').value=sigla(s.origem);$('ofDestino').value=sigla(s.destino);
+    if(s.data_ida)$('ofData').value=s.data_ida;
+    $('ofFonte').value='Pesquisa para '+s.nome;
+    $('ofPreco').focus();
+  };
+});
 
 </script></body></html>
