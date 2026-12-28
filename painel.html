@@ -53,6 +53,7 @@ a.wa{display:inline-block;padding:12px 16px;border-radius:11px;background:var(--
 <button class="tab" data-aba="ofertas">Ofertas</button>
 <button class="tab" data-aba="comparar">Comparar</button>
 <button class="tab" data-aba="monitoramentos">Monitoramentos</button>
+<button class="tab" data-aba="cotacoes">Cotações</button>
 </nav>
 <div id="aba-solicitacoes">
 <div class="stats"><div class="stat"><small>Solicitações</small><div class="num" id="statTotal">0</div></div><div class="stat"><small>Novas</small><div class="num" id="statNovas">0</div></div><div class="stat"><small>Pesquisando</small><div class="num" id="statPesq">0</div></div></div>
@@ -116,6 +117,27 @@ a.wa{display:inline-block;padding:12px 16px;border-radius:11px;background:var(--
 <p class="err hidden" id="monitoramentoErr"></p>
 </div>
 <div id="listaMonitoramentos"><p class="muted">Carregando monitoramentos...</p></div>
+</div>
+
+<div id="aba-cotacoes" class="hidden">
+<div class="card">
+<h2 style="margin:0 0 4px">Montar cotação para o cliente</h2>
+<p class="muted">Escolha a solicitação, marque as ofertas que quer apresentar e gere a mensagem. Ela abre no WhatsApp do cliente, pronta pra enviar.</p>
+<label>Solicitação do cliente</label><select id="ctSolicitacao"></select>
+<label>Ofertas para apresentar</label><div id="ctOfertas"><p class="muted">Carregando ofertas...</p></div>
+<div class="grid2">
+<div><label>Validade da cotação</label><input id="ctValidade" type="date"></div>
+<div><label>Observações (opcional)</label><input id="ctObs" placeholder="Ex.: voo direto, bagagem incluída"></div>
+</div>
+<button class="full green" id="gerarCotacao">Gerar mensagem da cotação</button>
+<label>Mensagem pronta (pode editar antes de enviar)</label>
+<textarea id="ctMensagem" rows="12" placeholder="A mensagem aparece aqui..."></textarea>
+<button class="full green" id="enviarCotacao">Salvar e abrir WhatsApp do cliente</button>
+<p class="err hidden" id="cotacaoErr"></p>
+<p class="muted" id="cotacaoMsg"></p>
+</div>
+<h2 style="margin:18px 0 8px">Histórico de cotações</h2>
+<div id="listaCotacoes"><p class="muted">Carregando...</p></div>
 </div>
 </main>
 <script>
@@ -222,9 +244,10 @@ $('atualizar').onclick=carregar;
 let ofertas=[],monitoramentos=[];
 document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
   document.querySelectorAll('.tab').forEach(x=>x.classList.remove('ativo'));t.classList.add('ativo');
-  ['solicitacoes','ofertas','comparar','monitoramentos'].forEach(a=>$('aba-'+a).classList.toggle('hidden',a!==t.dataset.aba));
+  ['solicitacoes','ofertas','comparar','monitoramentos','cotacoes'].forEach(a=>$('aba-'+a).classList.toggle('hidden',a!==t.dataset.aba));
   if(t.dataset.aba==='ofertas')carregarOfertas();
   if(t.dataset.aba==='monitoramentos')carregarMonitoramentos();
+  if(t.dataset.aba==='cotacoes')carregarCotacoes();
 });
 const fmtNum=n=>Number(n).toLocaleString('pt-BR');
 const fmtBRL=n=>'R$ '+Number(n).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -340,6 +363,62 @@ $('salvarMonitoramento').onclick=async()=>{
     preferencia:$('moPreferencia').value.trim()||null,ativo:true};
   try{await api5('monitoramentos',{method:'POST',body:JSON.stringify(body)});carregarMonitoramentos()}
   catch(e){err.textContent='Não consegui salvar agora. Tente de novo.';err.classList.remove('hidden')}
+};
+
+
+// ===== Etapa 6: cotações =====
+let cotSolicitacoes=[],cotOfertas=[];
+async function carregarCotacoes(){
+  try{
+    cotSolicitacoes=await api5('solicitacoes?select=*&order=criado_em.desc');
+    cotOfertas=await api5('ofertas?select=*&order=criado_em.desc');
+    $('ctSolicitacao').innerHTML=cotSolicitacoes.length?cotSolicitacoes.map(s=>`<option value="${s.id}">${esc(s.nome)} — ${esc(s.origem)} → ${esc(s.destino)} (${s.passageiros} pax)</option>`).join(''):'<option value="">Nenhuma solicitação ainda</option>';
+    $('ctOfertas').innerHTML=cotOfertas.length?cotOfertas.map(o=>`<label style="display:flex;gap:10px;align-items:flex-start;font-weight:400;margin:10px 0"><input type="checkbox" class="ctOferta" value="${o.id}" style="width:auto;margin-top:4px"><span>${esc(o.origem)} → ${esc(o.destino)} · ${fmtData(o.data_voo)} · ${esc(o.programa)} — <b>${o.tipo==='milhas'?fmtNum(o.preco)+' milhas':fmtBRL(o.preco)}</b>/pessoa${o.taxas_conhecidas?' · taxas '+fmtBRL(o.taxas||0):' · taxas a consultar'}</span></label>`).join(''):'<p class="muted">Nenhuma oferta registrada. Cadastre na aba Ofertas primeiro.</p>';
+    const cots=await api5('cotacoes?select=*&order=criado_em.desc');
+    $('listaCotacoes').innerHTML=cots.length?cots.map(c=>`<article class="card">
+      <div class="top"><div><h3>${esc(c.nome_cliente||'Cliente')}</h3><p class="muted">${new Date(c.criado_em).toLocaleString('pt-BR')} · ${c.passageiros||1} passageiro(s)${c.validade?' · válida até '+fmtData(c.validade):''}</p></div>
+      <span class="status">${esc(c.status)}</span></div>
+      <p class="muted" style="white-space:pre-wrap">${esc(c.mensagem)}</p>
+      <div class="row"><button class="ghost" onclick="reabrirWhats('${esc(String(c.whatsapp||'').replace(/\D/g,''))}',this)" data-msg="${esc(c.mensagem)}">Abrir no WhatsApp</button>
+      <button class="danger" onclick="apagarCotacao('${c.id}')">Apagar</button></div></article>`).join('')
+      :'<div class="card"><p class="muted">Nenhuma cotação enviada ainda.</p></div>';
+  }catch(e){$('listaCotacoes').innerHTML='<p class="err">Não consegui carregar as cotações.</p>'}
+}
+window.reabrirWhats=(num,btn)=>{window.open('https://wa.me/55'+num+'?text='+encodeURIComponent(btn.dataset.msg),'_blank')};
+window.apagarCotacao=async id=>{if(!confirm('Apagar esta cotação do histórico?'))return;try{await api5('cotacoes?id=eq.'+id,{method:'DELETE'});carregarCotacoes()}catch(e){alert('Não consegui apagar.')}};
+function solicSelecionada(){return cotSolicitacoes.find(s=>s.id===$('ctSolicitacao').value)}
+$('gerarCotacao').onclick=()=>{
+  const s=solicSelecionada(),err=$('cotacaoErr');err.classList.add('hidden');
+  const escolhidas=[...document.querySelectorAll('.ctOferta:checked')].map(c=>cotOfertas.find(o=>o.id===c.value)).filter(Boolean);
+  if(!s||!escolhidas.length){err.textContent='Escolha a solicitação e marque pelo menos uma oferta.';err.classList.remove('hidden');return}
+  const pax=s.passageiros||1;
+  let m=`Olá, ${s.nome}! ✈️\nAqui é do Alerta de Milhas, com a cotação que você pediu:\n\n`;
+  m+=`📍 Rota: ${s.origem} → ${s.destino}\n`;
+  if(s.data_ida)m+=`📅 Ida: ${fmtData(s.data_ida)}${s.data_volta?' · Volta: '+fmtData(s.data_volta):''}\n`;
+  m+=`👥 Passageiros: ${pax}\n\n`;
+  escolhidas.forEach((o,i)=>{
+    m+=`Opção ${i+1} — ${o.programa} (${o.origem} → ${o.destino}, ${fmtData(o.data_voo)})\n`;
+    if(o.tipo==='milhas')m+=`• ${fmtNum(o.preco)} milhas por pessoa · ${fmtNum(o.preco*pax)} milhas no total\n`;
+    else m+=`• ${fmtBRL(o.preco)} por pessoa · ${fmtBRL(o.preco*pax)} no total\n`;
+    m+=o.taxas_conhecidas?`• Taxas: ${fmtBRL((o.taxas||0)*pax)} no total\n`:`• Taxas: a confirmar na emissão\n`;
+    m+='\n';
+  });
+  if($('ctObs').value.trim())m+=$('ctObs').value.trim()+'\n\n';
+  if($('ctValidade').value)m+=`⏰ Cotação válida até ${fmtData($('ctValidade').value)}.\n`;
+  m+='⚠️ Preços e disponibilidade podem mudar até a emissão. Quer que eu garanta uma dessas opções pra você?';
+  $('ctMensagem').value=m;
+  $('cotacaoMsg').textContent='Mensagem gerada. Confira, edite se quiser e toque em salvar e abrir o WhatsApp.';
+};
+$('enviarCotacao').onclick=async()=>{
+  const s=solicSelecionada(),msg=$('ctMensagem').value.trim(),err=$('cotacaoErr');err.classList.add('hidden');
+  if(!s||!msg){err.textContent='Gere a mensagem primeiro.';err.classList.remove('hidden');return}
+  try{
+    await api5('cotacoes',{method:'POST',body:JSON.stringify({solicitacao_id:s.id,nome_cliente:s.nome,whatsapp:String(s.whatsapp).replace(/\D/g,''),passageiros:s.passageiros||1,mensagem:msg,validade:$('ctValidade').value||null,status:'enviada'})});
+    await api5('solicitacoes?id=eq.'+s.id,{method:'PATCH',body:JSON.stringify({status:'enviada',atualizado_em:new Date().toISOString()})}).catch(()=>{});
+    window.open('https://wa.me/55'+String(s.whatsapp).replace(/\D/g,'')+'?text='+encodeURIComponent(msg),'_blank');
+    $('cotacaoMsg').textContent='Cotação salva no histórico e WhatsApp aberto. ✅';
+    carregarCotacoes();
+  }catch(e){err.textContent='Não consegui salvar a cotação agora. Tente de novo.';err.classList.remove('hidden')}
 };
 
 </script></body></html>
