@@ -32,9 +32,9 @@ a.wa{display:inline-block;padding:12px 16px;border-radius:11px;background:var(--
 <main>
 <div class="panel" id="loginPanel">
 <h2 style="margin-top:0">Entrar no painel</h2>
-<p class="note">Acesso somente do administrador. Informe seu e-mail cadastrado e enviaremos um link/código de entrada. Sem senha para decorar.</p>
+<p class="note">Acesso somente do administrador. Informe seu e-mail e sua senha de administrador. Se preferir, também pode entrar pelo link enviado ao e-mail.</p>
 <label>Seu e-mail</label><input id="email" type="email" autocomplete="email" placeholder="seu@email.com">
-<button class="full green" id="enviarLink">Enviar link de entrada</button>
+<label>Sua senha</label><input id="senha" type="password" autocomplete="current-password" placeholder="Sua senha do painel"><button class="full green" id="entrarSenha">Entrar com senha</button><button class="full ghost" id="enviarLink">Enviar link de entrada por e-mail</button>
 <div id="codigoBox" class="hidden"><label>Código recebido no e-mail (se vier código)</label><input id="codigo" inputmode="numeric" placeholder="Ex.: 123456"><button class="full" id="entrarCodigo">Entrar com código</button></div>
 <div class="ok hidden" id="loginOk"></div><div class="err hidden" id="loginErr"></div>
 </div>
@@ -67,18 +67,31 @@ async function renovar(){
 }
 function mostrarApp(){$('loginPanel').classList.add('hidden');$('appPanel').classList.remove('hidden');$('sair').classList.remove('hidden');carregar()}
 function mostrarLogin(){$('loginPanel').classList.remove('hidden');$('appPanel').classList.add('hidden');$('sair').classList.add('hidden')}
+$('entrarSenha').onclick=async()=>{
+  const email=$('email').value.trim(),password=$('senha').value;$('loginErr').classList.add('hidden');
+  if(!email.includes('@')||!password){$('loginErr').textContent='Informe seu e-mail e sua senha.';$('loginErr').classList.remove('hidden');return}
+  const btn=$('entrarSenha');btn.disabled=true;btn.textContent='Entrando...';
+  try{
+    const r=await fetch(SUPABASE_URL+'/auth/v1/token?grant_type=password',{method:'POST',headers:{'apikey':SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({email,password})});
+    if(r.status===429){$('loginErr').textContent='Limite de e-mails por hora atingido no plano gratuito. Entre com sua senha acima ou aguarde cerca de 1 hora para pedir novo link.';$('loginErr').classList.remove('hidden');btn.disabled=false;btn.textContent='Enviar link de entrada por e-mail';return}
+    if(!r.ok)throw new Error(r.status);
+    localStorage.setItem('am_admin_email',email);salvarSessao(await r.json());mostrarApp();
+  }catch(e){$('loginErr').textContent='E-mail ou senha não conferem. Confira e tente de novo.';$('loginErr').classList.remove('hidden')}
+  btn.disabled=false;btn.textContent='Entrar com senha';
+};
 $('enviarLink').onclick=async()=>{
   const email=$('email').value.trim();$('loginErr').classList.add('hidden');$('loginOk').classList.add('hidden');
   if(!email.includes('@')){$('loginErr').textContent='Informe um e-mail válido.';$('loginErr').classList.remove('hidden');return}
   const btn=$('enviarLink');btn.disabled=true;btn.textContent='Enviando...';
   try{
     const r=await fetch(SUPABASE_URL+'/auth/v1/otp',{method:'POST',headers:{'apikey':SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({email,create_user:false,options:{email_redirect_to:location.origin+location.pathname}})});
+    if(r.status===429){$('loginErr').textContent='Limite de e-mails por hora atingido no plano gratuito. Entre com sua senha acima ou aguarde cerca de 1 hora para pedir novo link.';$('loginErr').classList.remove('hidden');btn.disabled=false;btn.textContent='Enviar link de entrada por e-mail';return}
     if(!r.ok)throw new Error(r.status);
     localStorage.setItem('am_admin_email',email);
     $('loginOk').innerHTML='Link enviado para <strong>'+email+'</strong>. Abra seu e-mail e toque no link de entrada — você volta direto para este painel já logado. Se o e-mail trouxer um código, digite abaixo.';
     $('loginOk').classList.remove('hidden');$('codigoBox').classList.remove('hidden');
   }catch(e){$('loginErr').textContent='Não consegui enviar. Confira se o e-mail é o cadastrado e tente de novo.';$('loginErr').classList.remove('hidden')}
-  btn.disabled=false;btn.textContent='Enviar link de entrada';
+  btn.disabled=false;btn.textContent='Enviar link de entrada por e-mail';
 };
 $('entrarCodigo').onclick=async()=>{
   const email=localStorage.getItem('am_admin_email')||$('email').value.trim(),token=$('codigo').value.trim();
