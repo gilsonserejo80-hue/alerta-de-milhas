@@ -228,14 +228,14 @@ document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
 });
 const fmtNum=n=>Number(n).toLocaleString('pt-BR');
 const fmtBRL=n=>'R$ '+Number(n).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
-async function api(path,opts={}){
+async function api5(path,opts={}){
   const r=await fetch(SUPABASE_URL+'/rest/v1/'+path,{...opts,headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+sessao.access_token,'Content-Type':'application/json','Prefer':'return=representation',...(opts.headers||{})}});
-  if(r.status===401&&await renovar())return api(path,opts);
+  if(r.status===401&&await renovar())return api5(path,opts);
   if(!r.ok)throw new Error(r.status);
   const txt=await r.text();return txt?JSON.parse(txt):null;
 }
 async function carregarOfertas(){
-  try{ofertas=await api('ofertas?select=*&order=criado_em.desc');renderOfertas()}
+  try{ofertas=await api5('ofertas?select=*&order=criado_em.desc');renderOfertas()}
   catch(e){$('listaOfertas').innerHTML='<p class="err">Não consegui carregar as ofertas. Toque na aba de novo para tentar.</p>'}
 }
 function renderOfertas(){
@@ -249,7 +249,7 @@ function renderOfertas(){
     <div class="row"><button class="danger" onclick="apagarOferta('${o.id}')">Apagar</button></div>
   </article>`).join('');
 }
-window.apagarOferta=async id=>{if(!confirm('Apagar esta oferta?'))return;try{await api('ofertas?id=eq.'+id,{method:'DELETE'});carregarOfertas()}catch(e){alert('Não consegui apagar agora.')}};
+window.apagarOferta=async id=>{if(!confirm('Apagar esta oferta?'))return;try{await api5('ofertas?id=eq.'+id,{method:'DELETE'});carregarOfertas()}catch(e){alert('Não consegui apagar agora.')}};
 $('salvarOferta').onclick=async()=>{
   const origem=$('ofOrigem').value.trim().toUpperCase(),destino=$('ofDestino').value.trim().toUpperCase(),preco=parseFloat($('ofPreco').value);
   const err=$('ofertaErr');err.classList.add('hidden');
@@ -259,7 +259,7 @@ $('salvarOferta').onclick=async()=>{
     taxas:taxasTxt===''?null:parseFloat(taxasTxt),taxas_conhecidas:taxasTxt!=='',
     assentos:$('ofAssentos').value===''?null:parseInt($('ofAssentos').value),
     link_fonte:$('ofLink').value.trim()||null,fonte:$('ofFonte').value.trim()||null};
-  try{await api('ofertas',{method:'POST',body:JSON.stringify(body)});
+  try{await api5('ofertas',{method:'POST',body:JSON.stringify(body)});
     ['ofPreco','ofTaxas','ofAssentos','ofLink','ofFonte'].forEach(i=>$(i).value='');carregarOfertas();
   }catch(e){err.textContent='Não consegui salvar agora. Confira os campos e tente de novo.';err.classList.remove('hidden')}
 };
@@ -271,11 +271,11 @@ $('importarBackup').onclick=async()=>{
   ];
   const seedMon=[{origem:'BSB',destino:'SLZ',data_inicial:'2027-12-01',data_final:'2027-12-31',passageiros:5,limite_milhas:50000,preferencia:'GOL / Smiles',ativo:true}];
   try{
-    const atuais=await api('ofertas?select=id');
+    const atuais=await api5('ofertas?select=id');
     if(atuais.length){msg.textContent='Você já tem ofertas registradas — importação pulada para não duplicar.';return}
-    await api('ofertas',{method:'POST',body:JSON.stringify(seedOfertas)});
-    const mons=await api('monitoramentos?select=id');
-    if(!mons.length)await api('monitoramentos',{method:'POST',body:JSON.stringify(seedMon)});
+    await api5('ofertas',{method:'POST',body:JSON.stringify(seedOfertas)});
+    const mons=await api5('monitoramentos?select=id');
+    if(!mons.length)await api5('monitoramentos',{method:'POST',body:JSON.stringify(seedMon)});
     msg.textContent='Backup importado: 2 ofertas e 1 monitoramento da V7 agora estão no sistema novo. ✅';
     carregarOfertas();
   }catch(e){msg.textContent='Não consegui importar agora. Tente de novo em instantes.'}
@@ -287,7 +287,7 @@ $('compararBtn').onclick=async()=>{
   if(!origem||!destino){box.innerHTML='<div class="card"><p class="muted">Informe origem e destino para comparar.</p></div>';return}
   box.innerHTML='<p class="muted">Buscando ofertas registradas...</p>';
   try{
-    const lista=await api(`ofertas?select=*&origem=eq.${encodeURIComponent(origem)}&destino=eq.${encodeURIComponent(destino)}&order=preco.asc`);
+    const lista=await api5(`ofertas?select=*&origem=eq.${encodeURIComponent(origem)}&destino=eq.${encodeURIComponent(destino)}&order=preco.asc`);
     if(!lista.length){box.innerHTML=`<div class="card"><p class="muted">Nenhuma oferta registrada para ${esc(origem)} → ${esc(destino)} ainda. Essa rota <b>precisa ser consultada</b> nas fontes e registrada na aba Ofertas.</p></div>`;return}
     const calc=lista.map(o=>{
       const taxasTotal=o.taxas_conhecidas?(o.taxas||0)*pax:null;
@@ -309,7 +309,7 @@ $('compararBtn').onclick=async()=>{
   }catch(e){box.innerHTML='<div class="card"><p class="err">Não consegui comparar agora. Tente de novo.</p></div>'}
 };
 async function carregarMonitoramentos(){
-  try{monitoramentos=await api('monitoramentos?select=*&order=criado_em.desc');renderMonitoramentos()}
+  try{monitoramentos=await api5('monitoramentos?select=*&order=criado_em.desc');renderMonitoramentos()}
   catch(e){$('listaMonitoramentos').innerHTML='<p class="err">Não consegui carregar os monitoramentos.</p>'}
 }
 function renderMonitoramentos(){
@@ -326,9 +326,9 @@ function renderMonitoramentos(){
       <button class="danger" onclick="apagarMonitoramento('${m.id}')">Apagar</button>
     </div></article>`).join('');
 }
-window.conferirMonitoramento=async id=>{try{await api('monitoramentos?id=eq.'+id,{method:'PATCH',body:JSON.stringify({ultima_conferencia:new Date().toISOString()})});carregarMonitoramentos()}catch(e){alert('Não consegui marcar agora.')}};
-window.alternarMonitoramento=async(id,ativo)=>{try{await api('monitoramentos?id=eq.'+id,{method:'PATCH',body:JSON.stringify({ativo})});carregarMonitoramentos()}catch(e){alert('Não consegui atualizar agora.')}};
-window.apagarMonitoramento=async id=>{if(!confirm('Apagar este monitoramento?'))return;try{await api('monitoramentos?id=eq.'+id,{method:'DELETE'});carregarMonitoramentos()}catch(e){alert('Não consegui apagar agora.')}};
+window.conferirMonitoramento=async id=>{try{await api5('monitoramentos?id=eq.'+id,{method:'PATCH',body:JSON.stringify({ultima_conferencia:new Date().toISOString()})});carregarMonitoramentos()}catch(e){alert('Não consegui marcar agora.')}};
+window.alternarMonitoramento=async(id,ativo)=>{try{await api5('monitoramentos?id=eq.'+id,{method:'PATCH',body:JSON.stringify({ativo})});carregarMonitoramentos()}catch(e){alert('Não consegui atualizar agora.')}};
+window.apagarMonitoramento=async id=>{if(!confirm('Apagar este monitoramento?'))return;try{await api5('monitoramentos?id=eq.'+id,{method:'DELETE'});carregarMonitoramentos()}catch(e){alert('Não consegui apagar agora.')}};
 $('salvarMonitoramento').onclick=async()=>{
   const origem=$('moOrigem').value.trim().toUpperCase(),destino=$('moDestino').value.trim().toUpperCase();
   const err=$('monitoramentoErr');err.classList.add('hidden');
@@ -338,7 +338,7 @@ $('salvarMonitoramento').onclick=async()=>{
     limite_milhas:$('moLimiteMilhas').value===''?null:parseFloat($('moLimiteMilhas').value),
     limite_dinheiro:$('moLimiteDinheiro').value===''?null:parseFloat($('moLimiteDinheiro').value),
     preferencia:$('moPreferencia').value.trim()||null,ativo:true};
-  try{await api('monitoramentos',{method:'POST',body:JSON.stringify(body)});carregarMonitoramentos()}
+  try{await api5('monitoramentos',{method:'POST',body:JSON.stringify(body)});carregarMonitoramentos()}
   catch(e){err.textContent='Não consegui salvar agora. Tente de novo.';err.classList.remove('hidden')}
 };
 
