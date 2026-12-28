@@ -27,6 +27,14 @@ a.wa{display:inline-block;padding:12px 16px;border-radius:11px;background:var(--
 .err{background:#fdecec;border:1px solid #f5c2c2;border-radius:12px;padding:13px;margin-top:13px;line-height:1.5}
 .ok{background:#e8f6f0;border:1px solid #bfe6d5;border-radius:12px;padding:13px;margin-top:13px;line-height:1.5}
 .empty{text-align:center;color:var(--muted);padding:26px 10px}
+
+.tabs{display:flex;gap:8px;overflow-x:auto;margin:4px 0 14px;padding-bottom:2px}
+.tab{flex:0 0 auto;border:1px solid #263d66;background:#0f2040;color:#cfe0ff;border-radius:999px;padding:9px 14px;font-size:14px;font-weight:600}
+.tab.ativo{background:#22c55e;color:#06240f;border-color:#22c55e}
+.best{border:2px solid #22c55e}
+.selo{display:inline-block;background:#22c55e;color:#06240f;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:800;margin-bottom:6px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:520px){.grid2{grid-template-columns:1fr}}
 </style></head><body>
 <header><div><div class="brand">✈ ALERTA DE MILHAS</div><div class="sub">Painel administrativo</div></div><button class="ghost hidden" id="sair">Sair</button></header>
 <main>
@@ -39,10 +47,75 @@ a.wa{display:inline-block;padding:12px 16px;border-radius:11px;background:var(--
 <div class="ok hidden" id="loginOk"></div><div class="err hidden" id="loginErr"></div>
 </div>
 <div id="appPanel" class="hidden">
+
+<nav class="tabs">
+<button class="tab ativo" data-aba="solicitacoes">Solicitações</button>
+<button class="tab" data-aba="ofertas">Ofertas</button>
+<button class="tab" data-aba="comparar">Comparar</button>
+<button class="tab" data-aba="monitoramentos">Monitoramentos</button>
+</nav>
+<div id="aba-solicitacoes">
 <div class="stats"><div class="stat"><small>Solicitações</small><div class="num" id="statTotal">0</div></div><div class="stat"><small>Novas</small><div class="num" id="statNovas">0</div></div><div class="stat"><small>Pesquisando</small><div class="num" id="statPesq">0</div></div></div>
 <div class="tabs" id="filtros"></div>
 <button class="ghost" id="atualizar" style="margin-bottom:12px">↻ Atualizar lista</button>
 <div id="lista"><div class="empty">Carregando...</div></div>
+</div>
+
+</div>
+<div id="aba-ofertas" class="hidden">
+<div class="card">
+<h2 style="margin:0 0 4px">Registrar oferta encontrada</h2>
+<p class="muted">Preencha só o que você viu na fonte. Taxa não informada fica em branco — nunca vira zero.</p>
+<div class="grid2">
+<div><label>Origem (sigla)</label><input id="ofOrigem" placeholder="BSB" maxlength="4"></div>
+<div><label>Destino (sigla)</label><input id="ofDestino" placeholder="SLZ" maxlength="4"></div>
+<div><label>Data do voo</label><input id="ofData" type="date"></div>
+<div><label>Programa</label><select id="ofPrograma"><option>Smiles</option><option>LATAM Pass</option><option>Azul Fidelidade</option><option>Dinheiro</option><option>Outro</option></select></div>
+<div><label>Tipo</label><select id="ofTipo"><option value="milhas">Milhas</option><option value="dinheiro">Dinheiro</option></select></div>
+<div><label>Preço por pessoa</label><input id="ofPreco" type="number" min="0" step="any" placeholder="19545"></div>
+<div><label>Taxas por pessoa (se souber)</label><input id="ofTaxas" type="number" min="0" step="any" placeholder="Deixe em branco se não viu"></div>
+<div><label>Assentos vistos</label><input id="ofAssentos" type="number" min="0" placeholder="Ex.: 5"></div>
+</div>
+<label>Link da fonte</label><input id="ofLink" placeholder="https://...">
+<label>Fonte / observação</label><input id="ofFonte" placeholder="Ex.: AwardFetch, site da companhia...">
+<button class="full green" id="salvarOferta">Salvar oferta</button>
+<p class="err hidden" id="ofertaErr"></p>
+</div>
+<button class="full ghost" id="importarBackup">Importar meu backup da V7 (ofertas e monitoramento)</button>
+<p class="muted" id="importMsg"></p>
+<div id="listaOfertas"><p class="muted">Carregando ofertas...</p></div>
+</div>
+<div id="aba-comparar" class="hidden">
+<div class="card">
+<h2 style="margin:0 0 4px">Comparar milhas × dinheiro</h2>
+<p class="muted">Usa só as ofertas que você registrou. Nada de preço inventado: o que não foi registrado aparece como “precisa consultar”.</p>
+<div class="grid2">
+<div><label>Origem</label><input id="cpOrigem" placeholder="BSB" maxlength="4"></div>
+<div><label>Destino</label><input id="cpDestino" placeholder="SLZ" maxlength="4"></div>
+<div><label>Passageiros</label><input id="cpPax" type="number" min="1" max="20" value="1"></div>
+<div><label>Valor de 1.000 milhas (R$, opcional)</label><input id="cpValorMil" type="number" min="0" step="any" placeholder="Ex.: 15"></div>
+</div>
+<button class="full green" id="compararBtn">Comparar ofertas dessa rota</button>
+</div>
+<div id="resultadoComparacao"></div>
+</div>
+<div id="aba-monitoramentos" class="hidden">
+<div class="card">
+<h2 style="margin:0 0 4px">Novo monitoramento</h2>
+<div class="grid2">
+<div><label>Origem</label><input id="moOrigem" placeholder="BSB" maxlength="4"></div>
+<div><label>Destino</label><input id="moDestino" placeholder="SLZ" maxlength="4"></div>
+<div><label>Data inicial</label><input id="moInicio" type="date"></div>
+<div><label>Data final</label><input id="moFim" type="date"></div>
+<div><label>Passageiros</label><input id="moPax" type="number" min="1" max="20" value="1"></div>
+<div><label>Limite de milhas por pessoa</label><input id="moLimiteMilhas" type="number" min="0" placeholder="50000"></div>
+<div><label>Limite em dinheiro por pessoa (R$)</label><input id="moLimiteDinheiro" type="number" min="0" step="any"></div>
+<div><label>Preferência</label><input id="moPreferencia" placeholder="Ex.: GOL / Smiles, voo direto"></div>
+</div>
+<button class="full green" id="salvarMonitoramento">Salvar monitoramento</button>
+<p class="err hidden" id="monitoramentoErr"></p>
+</div>
+<div id="listaMonitoramentos"><p class="muted">Carregando monitoramentos...</p></div>
 </div>
 </main>
 <script>
@@ -144,4 +217,129 @@ $('atualizar').onclick=carregar;
   const emailSalvo=localStorage.getItem('am_admin_email');if(emailSalvo)$('email').value=emailSalvo;
   if(sessao())mostrarApp();else mostrarLogin();
 })();
+
+// ===== Etapa 5: ofertas, comparação e monitoramentos =====
+let ofertas=[],monitoramentos=[];
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('ativo'));t.classList.add('ativo');
+  ['solicitacoes','ofertas','comparar','monitoramentos'].forEach(a=>$('aba-'+a).classList.toggle('hidden',a!==t.dataset.aba));
+  if(t.dataset.aba==='ofertas')carregarOfertas();
+  if(t.dataset.aba==='monitoramentos')carregarMonitoramentos();
+});
+const fmtNum=n=>Number(n).toLocaleString('pt-BR');
+const fmtBRL=n=>'R$ '+Number(n).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+async function api(path,opts={}){
+  const r=await fetch(SUPABASE_URL+'/rest/v1/'+path,{...opts,headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+sessao.access_token,'Content-Type':'application/json','Prefer':'return=representation',...(opts.headers||{})}});
+  if(r.status===401&&await renovar())return api(path,opts);
+  if(!r.ok)throw new Error(r.status);
+  const txt=await r.text();return txt?JSON.parse(txt):null;
+}
+async function carregarOfertas(){
+  try{ofertas=await api('ofertas?select=*&order=criado_em.desc');renderOfertas()}
+  catch(e){$('listaOfertas').innerHTML='<p class="err">Não consegui carregar as ofertas. Toque na aba de novo para tentar.</p>'}
+}
+function renderOfertas(){
+  if(!ofertas.length){$('listaOfertas').innerHTML='<div class="card"><p class="muted">Nenhuma oferta registrada ainda. Registre a primeira no formulário acima ou importe seu backup da V7.</p></div>';return}
+  $('listaOfertas').innerHTML=ofertas.map(o=>`<article class="card">
+    <div class="top"><div><h3>${esc(o.origem)} → ${esc(o.destino)}</h3><p class="muted">${fmtData(o.data_voo)} · ${esc(o.programa)}</p></div>
+    <span class="status">${o.tipo==='milhas'?fmtNum(o.preco)+' milhas':fmtBRL(o.preco)}</span></div>
+    <p class="muted">Taxas: ${o.taxas_conhecidas?fmtBRL(o.taxas||0)+' por pessoa':'não informadas — precisa consultar'}${o.assentos!=null?' · Assentos vistos: '+o.assentos:''}</p>
+    ${o.fonte?`<p class="muted">Fonte: ${esc(o.fonte)}</p>`:''}
+    ${o.link_fonte?`<p><a href="${esc(o.link_fonte)}" target="_blank" rel="noopener" style="color:#7dd3fc">Abrir fonte</a></p>`:''}
+    <div class="row"><button class="danger" onclick="apagarOferta('${o.id}')">Apagar</button></div>
+  </article>`).join('');
+}
+window.apagarOferta=async id=>{if(!confirm('Apagar esta oferta?'))return;try{await api('ofertas?id=eq.'+id,{method:'DELETE'});carregarOfertas()}catch(e){alert('Não consegui apagar agora.')}};
+$('salvarOferta').onclick=async()=>{
+  const origem=$('ofOrigem').value.trim().toUpperCase(),destino=$('ofDestino').value.trim().toUpperCase(),preco=parseFloat($('ofPreco').value);
+  const err=$('ofertaErr');err.classList.add('hidden');
+  if(!origem||!destino||!(preco>=0)){err.textContent='Preencha origem, destino e preço por pessoa.';err.classList.remove('hidden');return}
+  const taxasTxt=$('ofTaxas').value.trim();
+  const body={origem,destino,data_voo:$('ofData').value||null,programa:$('ofPrograma').value,tipo:$('ofTipo').value,preco,
+    taxas:taxasTxt===''?null:parseFloat(taxasTxt),taxas_conhecidas:taxasTxt!=='',
+    assentos:$('ofAssentos').value===''?null:parseInt($('ofAssentos').value),
+    link_fonte:$('ofLink').value.trim()||null,fonte:$('ofFonte').value.trim()||null};
+  try{await api('ofertas',{method:'POST',body:JSON.stringify(body)});
+    ['ofPreco','ofTaxas','ofAssentos','ofLink','ofFonte'].forEach(i=>$(i).value='');carregarOfertas();
+  }catch(e){err.textContent='Não consegui salvar agora. Confira os campos e tente de novo.';err.classList.remove('hidden')}
+};
+$('importarBackup').onclick=async()=>{
+  const msg=$('importMsg');msg.textContent='Importando...';
+  const seedOfertas=[
+    {origem:'BSB',destino:'SLZ',data_voo:'2027-11-10',programa:'LATAM Pass',tipo:'milhas',preco:19545,taxas:null,taxas_conhecidas:false,assentos:1,fonte:'AwardFetch (backup V7)'},
+    {origem:'BSB',destino:'SLZ',data_voo:'2027-11-10',programa:'LATAM Pass',tipo:'milhas',preco:19545,taxas:0,taxas_conhecidas:true,assentos:5,fonte:'Backup V7 (formato antigo)'}
+  ];
+  const seedMon=[{origem:'BSB',destino:'SLZ',data_inicial:'2027-12-01',data_final:'2027-12-31',passageiros:5,limite_milhas:50000,preferencia:'GOL / Smiles',ativo:true}];
+  try{
+    const atuais=await api('ofertas?select=id');
+    if(atuais.length){msg.textContent='Você já tem ofertas registradas — importação pulada para não duplicar.';return}
+    await api('ofertas',{method:'POST',body:JSON.stringify(seedOfertas)});
+    const mons=await api('monitoramentos?select=id');
+    if(!mons.length)await api('monitoramentos',{method:'POST',body:JSON.stringify(seedMon)});
+    msg.textContent='Backup importado: 2 ofertas e 1 monitoramento da V7 agora estão no sistema novo. ✅';
+    carregarOfertas();
+  }catch(e){msg.textContent='Não consegui importar agora. Tente de novo em instantes.'}
+};
+$('compararBtn').onclick=async()=>{
+  const origem=$('cpOrigem').value.trim().toUpperCase(),destino=$('cpDestino').value.trim().toUpperCase();
+  const pax=Math.max(1,parseInt($('cpPax').value)||1),valorMil=parseFloat($('cpValorMil').value);
+  const box=$('resultadoComparacao');
+  if(!origem||!destino){box.innerHTML='<div class="card"><p class="muted">Informe origem e destino para comparar.</p></div>';return}
+  box.innerHTML='<p class="muted">Buscando ofertas registradas...</p>';
+  try{
+    const lista=await api(`ofertas?select=*&origem=eq.${encodeURIComponent(origem)}&destino=eq.${encodeURIComponent(destino)}&order=preco.asc`);
+    if(!lista.length){box.innerHTML=`<div class="card"><p class="muted">Nenhuma oferta registrada para ${esc(origem)} → ${esc(destino)} ainda. Essa rota <b>precisa ser consultada</b> nas fontes e registrada na aba Ofertas.</p></div>`;return}
+    const calc=lista.map(o=>{
+      const taxasTotal=o.taxas_conhecidas?(o.taxas||0)*pax:null;
+      let custoReais=null;
+      if(o.tipo==='dinheiro')custoReais=o.preco*pax+(taxasTotal||0);
+      else if(valorMil>0)custoReais=(o.preco*pax/1000)*valorMil+(taxasTotal||0);
+      return {...o,totalPreco:o.preco*pax,taxasTotal,custoReais};
+    });
+    const comCusto=calc.filter(o=>o.custoReais!=null);
+    const melhor=comCusto.length?comCusto.reduce((a,b)=>b.custoReais<a.custoReais?b:a):null;
+    box.innerHTML=calc.map(o=>`<article class="card ${melhor&&o.id===melhor.id?'best':''}">
+      ${melhor&&o.id===melhor.id?'<span class="selo">MELHOR CUSTO-BENEFÍCIO</span>':''}
+      <div class="top"><div><h3>${esc(o.programa)} · ${fmtData(o.data_voo)}</h3>
+      <p class="muted">${o.tipo==='milhas'?fmtNum(o.preco)+' milhas por pessoa · '+fmtNum(o.totalPreco)+' no total ('+pax+' pax)':fmtBRL(o.preco)+' por pessoa · '+fmtBRL(o.totalPreco)+' no total ('+pax+' pax)'}</p></div></div>
+      <p class="muted">Taxas: ${o.taxasTotal!=null?fmtBRL(o.taxasTotal)+' no total':'não informadas — precisa consultar'}</p>
+      <p class="muted">${o.custoReais!=null?'Custo estimado total: <b>'+fmtBRL(o.custoReais)+'</b>'+(o.tipo==='milhas'?' (milhas convertidas a '+fmtBRL(valorMil)+' o milheiro)':''):'Para comparar em reais, informe o valor de 1.000 milhas acima.'}</p>
+      ${o.assentos!=null?`<p class="muted">Assentos vistos na fonte: ${o.assentos} — disponibilidade precisa ser reconfirmada.</p>`:''}
+    </article>`).join('')+'<p class="muted">Preços e disponibilidade podem mudar. Confirme na fonte antes de fechar com o cliente.</p>';
+  }catch(e){box.innerHTML='<div class="card"><p class="err">Não consegui comparar agora. Tente de novo.</p></div>'}
+};
+async function carregarMonitoramentos(){
+  try{monitoramentos=await api('monitoramentos?select=*&order=criado_em.desc');renderMonitoramentos()}
+  catch(e){$('listaMonitoramentos').innerHTML='<p class="err">Não consegui carregar os monitoramentos.</p>'}
+}
+function renderMonitoramentos(){
+  if(!monitoramentos.length){$('listaMonitoramentos').innerHTML='<div class="card"><p class="muted">Nenhum monitoramento ainda. Crie o primeiro no formulário acima.</p></div>';return}
+  $('listaMonitoramentos').innerHTML=monitoramentos.map(m=>`<article class="card">
+    <div class="top"><div><h3>${esc(m.origem)} → ${esc(m.destino)}</h3>
+    <p class="muted">${fmtData(m.data_inicial)} a ${fmtData(m.data_final)} · ${m.passageiros} passageiro(s)</p></div>
+    <span class="status">${m.ativo?'Ativo':'Pausado'}</span></div>
+    <p class="muted">${m.limite_milhas?'Até '+fmtNum(m.limite_milhas)+' milhas/pessoa':''}${m.limite_dinheiro?' · Até '+fmtBRL(m.limite_dinheiro)+'/pessoa':''}${m.preferencia?' · '+esc(m.preferencia):''}</p>
+    <p class="muted">Última conferência: ${m.ultima_conferencia?new Date(m.ultima_conferencia).toLocaleString('pt-BR'):'ainda não conferido'}</p>
+    <div class="row">
+      <button class="ghost" onclick="conferirMonitoramento('${m.id}')">Marcar conferido hoje</button>
+      <button class="ghost" onclick="alternarMonitoramento('${m.id}',${!m.ativo})">${m.ativo?'Pausar':'Ativar'}</button>
+      <button class="danger" onclick="apagarMonitoramento('${m.id}')">Apagar</button>
+    </div></article>`).join('');
+}
+window.conferirMonitoramento=async id=>{try{await api('monitoramentos?id=eq.'+id,{method:'PATCH',body:JSON.stringify({ultima_conferencia:new Date().toISOString()})});carregarMonitoramentos()}catch(e){alert('Não consegui marcar agora.')}};
+window.alternarMonitoramento=async(id,ativo)=>{try{await api('monitoramentos?id=eq.'+id,{method:'PATCH',body:JSON.stringify({ativo})});carregarMonitoramentos()}catch(e){alert('Não consegui atualizar agora.')}};
+window.apagarMonitoramento=async id=>{if(!confirm('Apagar este monitoramento?'))return;try{await api('monitoramentos?id=eq.'+id,{method:'DELETE'});carregarMonitoramentos()}catch(e){alert('Não consegui apagar agora.')}};
+$('salvarMonitoramento').onclick=async()=>{
+  const origem=$('moOrigem').value.trim().toUpperCase(),destino=$('moDestino').value.trim().toUpperCase();
+  const err=$('monitoramentoErr');err.classList.add('hidden');
+  if(!origem||!destino){err.textContent='Preencha origem e destino.';err.classList.remove('hidden');return}
+  const body={origem,destino,data_inicial:$('moInicio').value||null,data_final:$('moFim').value||null,
+    passageiros:Math.max(1,parseInt($('moPax').value)||1),
+    limite_milhas:$('moLimiteMilhas').value===''?null:parseFloat($('moLimiteMilhas').value),
+    limite_dinheiro:$('moLimiteDinheiro').value===''?null:parseFloat($('moLimiteDinheiro').value),
+    preferencia:$('moPreferencia').value.trim()||null,ativo:true};
+  try{await api('monitoramentos',{method:'POST',body:JSON.stringify(body)});carregarMonitoramentos()}
+  catch(e){err.textContent='Não consegui salvar agora. Tente de novo.';err.classList.remove('hidden')}
+};
+
 </script></body></html>
