@@ -53,17 +53,14 @@ a.wa{display:inline-block;padding:12px 16px;border-radius:11px;background:var(--
 <button class="tab" data-aba="ofertas">Ofertas</button>
 <button class="tab" data-aba="comparar">Comparar</button>
 <button class="tab" data-aba="monitoramentos">Monitoramentos</button>
-<button class="tab" data-aba="cotacoes">Cotações</button>
+<button class="tab" data-aba="cotacoes">Cotações</button><button class="tab" data-aba="alertas">Alertas de oportunidade</button>
 </nav>
 <div id="aba-solicitacoes">
 <div class="stats"><div class="stat"><small>Solicitações</small><div class="num" id="statTotal">0</div></div><div class="stat"><small>Novas</small><div class="num" id="statNovas">0</div></div><div class="stat"><small>Pesquisando</small><div class="num" id="statPesq">0</div></div></div>
 <div class="tabs" id="filtros"></div>
 <button class="ghost" id="atualizar" style="margin-bottom:12px">↻ Atualizar lista</button>
 <div id="lista"><div class="empty">Carregando...</div></div>
-</div>
-
-</div>
-<div id="aba-ofertas" class="hidden">
+</div><div id="aba-alertas" class="hidden"><div class="panel"><h2>Alertas de oportunidade</h2><p class="note">Regras atuais de monitoramento. Esta aba aparece somente no painel privado, após o login.</p><div class="grid2"><div class="item"><span class="badge">Clientes</span><h3>Monitoramentos de clientes</h3><p>Conferência diária, de manhã.</p><p class="meta">Alerta somente quando houver oportunidade real, confirmada na fonte, abaixo de <b>30 mil milhas por trecho</b>.</p></div><div class="item"><span class="badge">Smiles</span><h3>Caçada Smiles</h3><p><b>Brasília</b> para qualquer destino, em qualquer data liberada e qualquer horário, em voo direto ou com escala.</p><p class="meta">Alerta abaixo de <b>20 mil milhas por trecho</b>.</p></div><div class="item"><span class="badge">Pessoal</span><h3>Monitoramento pessoal</h3><p><b>Brasília → São Luís</b> em dezembro de 2027.</p><p class="meta">Aguardando a abertura das datas.</p></div><div class="item"><span class="badge">Aviso</span><h3>Aviso honesto</h3><p>A conferência é feita <b>1 vez ao dia</b>. Uma oportunidade pode aparecer e sumir entre uma conferência e outra.</p><p class="meta">O preço nunca é inventado: só há alerta com oportunidade real confirmada na fonte.</p></div></div></div></div></div><div id="aba-ofertas" class="hidden">
 <div class="card">
 <h2 style="margin:0 0 4px">Registrar oferta encontrada</h2>
 <p class="muted">Preencha só o que você viu na fonte. Taxa não informada fica em branco — nunca vira zero.</p>
@@ -245,7 +242,7 @@ $('atualizar').onclick=carregar;
 let ofertas=[],monitoramentos=[];
 document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
   document.querySelectorAll('.tab').forEach(x=>x.classList.remove('ativo'));t.classList.add('ativo');
-  ['solicitacoes','ofertas','comparar','monitoramentos','cotacoes'].forEach(a=>$('aba-'+a).classList.toggle('hidden',a!==t.dataset.aba));
+  ['solicitacoes','ofertas','comparar','monitoramentos','cotacoes','alertas'].forEach(a=>$('aba-'+a).classList.toggle('hidden',a!==t.dataset.aba));
   if(t.dataset.aba==='ofertas')carregarOfertas();
   if(t.dataset.aba==='monitoramentos')carregarMonitoramentos();
   if(t.dataset.aba==='cotacoes')carregarCotacoes();
